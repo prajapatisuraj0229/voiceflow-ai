@@ -1,0 +1,36 @@
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Cache & temp files
+.cache/
+.tsbuildinfo
+*.tsbuildinfo
+
+# Python virtual environments & cache (if any)
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# OS & IDE files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
