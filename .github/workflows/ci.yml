@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend (Ruff, Alembic, Pytest + Postgres 16)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: voiceflow_ai_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres -d voiceflow_ai_test"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      APP_ENV: test
+      DEMO_MODE: "true"
+      TELEPHONY_PROVIDER: mock
+      LLM_PROVIDER: mock
+      VOICE_PROVIDER: mock
+      CRM_PROVIDER: mock
+      LIVE_OUTREACH_ENABLED: "false"
+      DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/voiceflow_ai_test
+      TEST_DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/voiceflow_ai_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.10.9"
+          enable-cache: true
+      - name: Install Python 3.12 and dependencies
+        run: uv sync --frozen --python 3.12 --all-groups
+      - name: Ruff lint
+        run: uv run --no-sync ruff check .
+      - name: Ruff format check
+        run: uv run --no-sync ruff format --check .
+      - name: Apply Alembic migrations
+        run: uv run --no-sync alembic upgrade head
+      - name: Run deterministic AI evaluation (32 scenarios)
+        run: uv run --no-sync python -m app.evals.phase3_eval
+      - name: Run pytest (unit + PostgreSQL integration + concurrency)
+        run: uv run --no-sync pytest
+
+  frontend:
+    name: Frontend (Typecheck, Vitest, Production Build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: TypeScript typecheck
+        run: npm run typecheck
+      - name: Component & unit tests
+        run: npm test
+      - name: Production build
+        run: npm run build

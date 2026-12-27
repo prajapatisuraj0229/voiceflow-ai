@@ -1,0 +1,28 @@
+@import "tailwindcss";
+
+:root {
+  --vf-primary: #4f46e5;
+  --vf-primary-hover: #4338ca;
+  --vf-sidebar: #101828;
+  --vf-bg: #f5f7fb;
+  --vf-surface: #ffffff;
+  --vf-text: #101828;
+  --vf-text-secondary: #667085;
+  --vf-border: #e4e7ec;
+  --vf-success: #16a34a;
+  --vf-warning: #d97706;
+  --vf-error: #dc2626;
+  --vf-info: #2563eb;
+}
+
+@layer base {
+  body {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: var(--vf-bg);
+    color: var(--vf-text);
+  }
+  :focus-visible {
+    outline: 2px solid var(--vf-primary);
+    outline-offset: 2px;
+  }
+}

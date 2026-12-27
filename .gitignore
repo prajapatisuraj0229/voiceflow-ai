@@ -3,12 +3,24 @@
 .env.local
 .env.*.local
 
-# Dependencies
-node_modules/
+# Python virtual environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
 
-# Build output
+# Legacy Node artifacts (if ever checked out on archive branch)
+node_modules/
 dist/
 build/
+.cache/
+.tsbuildinfo
+*.tsbuildinfo
 
 # Logs
 logs/
@@ -17,17 +29,6 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
-
-# Cache & temp files
-.cache/
-.tsbuildinfo
-*.tsbuildinfo
-
-# Python virtual environments & cache (if any)
-.venv/
-venv/
-__pycache__/
-*.pyc
 
 # OS & IDE files
 .DS_Store

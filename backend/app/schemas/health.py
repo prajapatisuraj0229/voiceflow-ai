@@ -1,0 +1,18 @@
+"""Health and readiness response schemas."""
+
+from __future__ import annotations
+
+from pydantic import BaseModel
+
+
+class HealthResponse(BaseModel):
+    status: str
+    service: str
+    version: str
+    environment: str
+    demo_mode: bool
+
+
+class ReadinessResponse(BaseModel):
+    status: str
+    database: str
